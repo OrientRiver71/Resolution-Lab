@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Resolution Lab — A One-Person Research Operation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg-panel: rgba(20, 28, 45, 0.55);
+    --bg-panel-warm: rgba(45, 35, 22, 0.55);
+    --line: #1e293b;
+    --line-soft: #334155;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-faint: #64748b;
+    --accent: #f59e0b;
+    --accent-soft: #fbbf24;
+    --hot: #ef4444;
+    --cool: #38bdf8;
+    --good: #10b981;
+    --display: 'Fraunces', Georgia, serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--display);
+    font-weight: 400;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.06;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 0%, rgba(56,189,248,0.08), transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(245,158,11,0.06), transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 80px 48px 120px;
+  }
+
+  /* HEADER */
+  .header-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .header-meta .dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-right: 8px;
+    box-shadow: 0 0 8px var(--accent);
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(48px, 7vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    margin-bottom: 28px;
+    font-variation-settings: "opsz" 120;
+  }
+  h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent-soft);
+  }
+  .subtitle {
+    font-size: 22px;
+    line-height: 1.45;
+    color: var(--text-dim);
+    max-width: 760px;
+    margin-bottom: 18px;
+    font-style: italic;
+  }
+  .author {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 80px;
+  }
+  .author a { color: var(--text-dim); text-decoration: none; border-bottom: 1px solid var(--line-soft); transition: color 0.2s; }
+  .author a:hover { color: var(--accent-soft); }
+
+  /* SECTION HEAD */
+  .section-head {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 40px;
+    margin: 96px 0 28px;
+    align-items: baseline;
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-num .bar {
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .section-head h2 {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .section-head h2 em {
+    font-style: italic;
+    color: var(--accent-soft);
+    font-weight: 400;
+  }
+  .section-sub {
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    max-width: 820px;
+    margin-left: 220px;
+    margin-bottom: 40px;
+  }
+  .section-sub strong {
+    color: var(--text);
+    font-weight: 500;
+    font-style: normal;
+  }
+
+  /* THESIS BLOCK */
+  .thesis-block {
+    margin-left: 220px;
+    max-width: 820px;
+    margin-bottom: 56px;
+  }
+  .thesis-block p {
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--text);
+    margin-bottom: 18px;
+  }
+  .thesis-block p.dim {
+    color: var(--text-dim);
+    font-size: 17px;
+  }
+  .thesis-block strong {
+    color: var(--accent-soft);
+    font-weight: 700;
+    font-style: normal;
+  }
+  .thesis-block .note {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line-soft);
+    line-height: 1.7;
+  }
+
+  /* PIPE BLOCK — section 02 */
+  .pipe-card {
+    margin-left: 220px;
+    max-width: 900px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(56,189,248,0.01) 60%);
+    border: 1px solid rgba(56,189,248,0.22);
+    padding: 44px 40px;
+    margin-bottom: 32px;
+  }
+  .pipe-card .tag {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--cool);
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(56,189,248,0.18);
+  }
+  .pipe-card h3 {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+  .pipe-card h3 em { font-style: italic; color: var(--cool); font-weight: 500; }
+  .pipe-card .lead {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    margin-bottom: 18px;
+  }
+  .pipe-card .lead strong { color: var(--text); font-weight: 500; }
+
+  .library-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: rgba(56,189,248,0.15);
+    border: 1px solid rgba(56,189,248,0.18);
+    margin: 24px 0 18px;
+  }
+  .library-cell {
+    background: rgba(10,14,26,0.6);
+    padding: 22px 22px;
+  }
+  .library-cell .lib-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--cool);
+    margin-bottom: 10px;
+  }
+  .library-cell h4 {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 17px;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .library-cell p {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.55;
+  }
+  .pipe-card .audit-line {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(56,189,248,0.2);
+    line-height: 1.7;
+  }
+  .pipe-card .audit-line strong { color: var(--cool); font-weight: 500; font-style: normal; }
+
+  /* DISCOURSE — section 03 */
+  .discourse {
+    margin-left: 220px;
+    max-width: 820px;
+    margin-bottom: 32px;
+  }
+  .discourse p {
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 18px;
+  }
+  .discourse p.dim {
+    color: var(--text-dim);
+    font-size: 16px;
+  }
+  .discourse strong { color: var(--accent-soft); font-weight: 700; font-style: normal; }
+  .discourse em { color: var(--cool); font-style: italic; }
+
+  .pullquote {
+    margin: 32px 0;
+    padding: 24px 28px;
+    border-left: 3px solid var(--accent);
+    background: rgba(245,158,11,0.05);
+    font-family: var(--display);
+    font-size: 19px;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--text);
+    max-width: 820px;
+  }
+  .pullquote strong { color: var(--accent-soft); font-weight: 500; font-style: italic; }
+
+  /* OUTPUTS — section 04 */
+  .outputs-intro {
+    margin-left: 220px;
+    max-width: 820px;
+    margin-bottom: 32px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+  .outputs-intro strong { color: var(--text); font-weight: 500; }
+
+  .output-grid {
+    margin-left: 220px;
+    max-width: 900px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .output-cell {
+    background: var(--bg);
+    padding: 26px 26px;
+    display: flex;
+    flex-direction: column;
+  }
+  .output-cell .o-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .output-cell .o-meta .stat {
+    color: var(--good);
+  }
+  .output-cell .o-meta .stat.warm { color: var(--accent-soft); }
+  .output-cell h4 {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 19px;
+    line-height: 1.25;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .output-cell h4 em { font-style: italic; color: var(--accent-soft); font-weight: 500; }
+  .output-cell .o-body {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    flex-grow: 1;
+  }
+  .output-cell .o-body strong { color: var(--text); font-weight: 500; font-style: normal; }
+  .output-cell .o-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .output-cell .o-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 4px 10px;
+    border: 1px solid var(--line-soft);
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .output-cell .o-links a:hover {
+    color: var(--accent-soft);
+    border-color: var(--accent);
+    background: rgba(245,158,11,0.05);
+  }
+
+  /* IN FLIGHT — section 05 */
+  .flight-intro {
+    margin-left: 220px;
+    max-width: 820px;
+    margin-bottom: 28px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+  .flight-intro strong { color: var(--text); font-weight: 500; }
+
+  .flight-grid {
+    margin-left: 220px;
+    max-width: 900px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .flight-cell {
+    background: var(--bg);
+    padding: 22px 22px;
+  }
+  .flight-cell .f-status {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent-soft);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .flight-cell h4 {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 1.25;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .flight-cell h4 em { font-style: italic; color: var(--accent-soft); font-weight: 500; }
+  .flight-cell p {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+  .flight-cell .next {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    line-height: 1.5;
+    padding-top: 10px;
+    margin-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .flight-cell .next strong { color: var(--accent-soft); font-weight: 500; font-style: normal; }
+
+  /* THE ASK — section 06 */
+  .ask {
+    margin-top: 120px;
+    padding-top: 64px;
+    border-top: 1px solid var(--line);
+  }
+  .ask-body {
+    margin-left: 220px;
+    max-width: 820px;
+    margin-bottom: 40px;
+  }
+  .ask-body p {
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .ask-body p:last-child { color: var(--text-dim); font-size: 16px; }
+  .ask-body p strong { color: var(--accent-soft); font-weight: 700; font-style: normal; }
+
+  .ask-grid {
+    margin-left: 220px;
+    max-width: 900px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin-bottom: 48px;
+  }
+  .ask-card {
+    background: var(--bg);
+    padding: 28px 24px;
+  }
+  .ask-card .n {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .ask-card h4 {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .ask-card h4 em { font-style: italic; color: var(--accent-soft); font-weight: 400; }
+  .ask-card p {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.55;
+    margin-bottom: 10px;
+  }
+  .ask-card p strong { color: var(--text); font-weight: 500; font-style: normal; }
+  .ask-card .filter {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    line-height: 1.5;
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .contact {
+    margin-left: 220px;
+    max-width: 820px;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+  .contact a {
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-soft);
+    padding-bottom: 2px;
+    transition: all 0.2s;
+  }
+  .contact a:hover { color: var(--accent-soft); border-bottom-color: var(--accent); }
+
+  /* FOOTER */
+  footer {
+    margin-top: 96px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  @media (max-width: 900px) {
+    .wrap { padding: 48px 24px 80px; }
+    .section-head { grid-template-columns: 1fr; gap: 14px; margin-top: 64px; }
+    .section-sub, .thesis-block, .pipe-card, .discourse, .pullquote, .outputs-intro, .output-grid, .flight-intro, .flight-grid, .ask-body, .ask-grid, .contact { margin-left: 0; }
+    .library-grid, .output-grid, .flight-grid, .ask-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header-meta">
+    <span><span class="dot"></span>The Resolution Lab · Project Page</span>
+    <span>v1.0 · May 2026</span>
+  </div>
+
+  <h1>The <em>Resolution</em> Lab.</h1>
+  <p class="subtitle">A one-person research operation. The pipe is private. The outputs are public, dated, and auditable.</p>
+  <p class="author">Jason Connerty · Atlanta, GA · <a href="mailto:jasonrconnerty@gmail.com">jasonrconnerty@gmail.com</a></p>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       01 · THE OPERATOR
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="section-head">
+    <div class="section-num"><span class="bar"></span>01 · The Operator</div>
+    <h2>One person. <em>One pipe.</em> Public outputs.</h2>
+  </div>
+
+  <div class="thesis-block">
+    <p>I am an independent researcher operating without institutional backing. The lab is the project. The <strong>Resolution Engine</strong> is the pipe inside the lab. The outputs sit across physics, finance, music theory, molecular structure, and AI security — each one dated, sourced, and posted in public.</p>
+    <p class="dim">The bet of this page is simple. The conversation about AI right now is mostly about the model. The actual lever is what you ask the model to do, with what context, against what private knowledge. The lab is a working demonstration of that thesis. Same frontier models everyone else has access to. Different pipe. Different inputs. Different outputs.</p>
+    <p class="note">PROJECT FRAME · The Lab is the project. The Engine is the apparatus. The papers, tools, and registry are the evidence the apparatus works. All three are the same case.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       02 · THE PIPE
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="section-head">
+    <div class="section-num"><span class="bar"></span>02 · The Pipe</div>
+    <h2>The Resolution Engine. <em>Documents become compute.</em></h2>
+  </div>
+  <p class="section-sub">The engine is a structural analysis suite. It runs problems through ten deterministic middleware stages (<strong>P05 → P50</strong>) against two private libraries of structural patterns. A frontier model appears only at the final stage — and only as a <em>translator</em>. The analysis is already done before the LLM is called. Built with a debt to <strong><a href="https://wanderland.dev/tutorials/getting-started/hello-world" target="_blank" rel="noopener" style="color: var(--text); border-bottom: 1px solid var(--line-soft); text-decoration: none;">Wanderland</a></strong> by Graeme Fawcett — the architecture that made the runtime legible.</p>
+
+  <div class="pipe-card">
+    <div class="tag">
+      <span>The Apparatus</span>
+      <span>P05 → P50 · AI only at the end</span>
+    </div>
+    <h3>The libraries do the analysis. <em>The AI translates the report.</em></h3>
+    <p class="lead">A problem enters the pipeline as text. A deterministic compiler segments it into claims and matches them against pattern signatures via <strong>coordinate-space resolution</strong> on eighteen concept neighborhoods — not keywords, not embeddings. Subsequent stages compute tension between co-active patterns, search precedent diagnoses, run cross-domain transfer, tier the findings, and validate coherence. By the time the LLM is called at P50, it receives a finished structural diagnostic. Its job is to render that diagnostic into language. <strong>It does not analyze. It translates.</strong></p>
+
+    <div class="library-grid">
+      <div class="library-cell">
+        <div class="lib-label">Library A · RG</div>
+        <h4>Resolution Geometry</h4>
+        <p>Twenty layers, Distinction through Dark Energy. Encodes the framework's base mathematical concepts — fold structure, closure cost, scaffold-to-3D projection — as nodes the compiler can bind to. Some layers are public Zenodo preprints. The full library is private and auditable.</p>
+      </div>
+      <div class="library-cell">
+        <div class="lib-label">Library B · Patterns</div>
+        <h4>Pattern Library</h4>
+        <p>Eighteen-plus structural patterns. Each pattern is a markdown node — YAML frontmatter, detection signatures, executable examples. Drop a new node into the directory and the compiler gains new capability. No code changes. The file <em>is</em> the feature. Some patterns are published; others are held as working IP.</p>
+      </div>
+    </div>
+
+    <p class="audit-line"><strong>AUDITABLE ON REQUEST ·</strong> The libraries and the structural diagnostic any case produces are open to qualified counterparties under NDA. The pipe is private. The outputs it produces — section 04 — are not.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       03 · THE THESIS (AI discourse hook)
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="section-head">
+    <div class="section-num"><span class="bar"></span>03 · The Thesis</div>
+    <h2>The model isn't the lever. <em>The input is.</em></h2>
+  </div>
+
+  <div class="discourse">
+    <p>Every current conversation about AI capability is framed around the model. Bigger model, smarter agent, longer context window, better reasoning trace. The frame is upside-down.</p>
+    <p>The lever is what sits <em>upstream</em> of the model call. What you ask the model to do. With what context. Against what private knowledge. In what grammar. The model is the executor — important, but increasingly commodified across frontier providers. The thing that distinguishes one operator from another, at this point in the curve, is the input architecture.</p>
+    <p>The Resolution Lab is built around a stronger version of that claim. The engine doesn't just <em>prompt better</em>. It moves the analysis <strong>out of the LLM entirely</strong> — into deterministic Python that runs against the private libraries — and hands the LLM a finished structural diagnostic to render into language. The AI is the translator at the end of a ten-stage pipeline, not the analyst. That's why the outputs in section 04 hit across physics, markets, molecules, and tooling with the same machinery. The machinery isn't the LLM. The LLM is the last mile.</p>
+  </div>
+
+  <div class="pullquote">
+    The result you get out of an AI is a function of what you put in. The lab is what <strong>"what you put in"</strong> looks like when the analysis happens before the model is called.
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       04 · THE OUTPUTS
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="section-head">
+    <div class="section-num"><span class="bar"></span>04 · The Outputs</div>
+    <h2>What the pipe produces. <em>Dated. Sourced. Public.</em></h2>
+  </div>
+  <p class="outputs-intro">A selection. Each card is one result the pipe produced, a one-paragraph framing, and the links to verify it directly. The full Zenodo community has more; this page is the curated entry path. <strong>The point of the breadth is not the count.</strong> It's that the same machinery hits across physics, markets, molecules, and tooling. That's what makes it a grammar rather than a one-off.</p>
+
+  <div class="output-grid">
+
+    <!-- KOIDE -->
+    <div class="output-cell">
+      <div class="o-meta">
+        <span>Physics · Result</span>
+        <span class="stat">Validated</span>
+      </div>
+      <h4>Koide as a <em>theorem.</em></h4>
+      <p class="o-body">The Koide formula relates the three charged-lepton masses by a clean ratio. Discovered empirically in 1981. Resisted derivation for forty-five years. Here it falls out of the two-axiom framework as the equilibrium condition for fermionic identity projected from a 3D fold onto a 2D scaffold. <strong>No fitted parameters.</strong></p>
+      <div class="o-links">
+        <a href="https://zenodo.org/records/18449468" target="_blank" rel="noopener">Zenodo 18449468</a>
+        <a href="https://en.wikipedia.org/wiki/Koide_formula" target="_blank" rel="noopener">What's Koide?</a>
+      </div>
+    </div>
+
+    <!-- BURST MONITOR -->
+    <div class="output-cell">
+      <div class="o-meta">
+        <span>Markets · Live tool</span>
+        <span class="stat">Deployed</span>
+      </div>
+      <h4>Burst Monitor. <em>Live regime dashboard.</em></h4>
+      <p class="o-body">A phase-coherence burst-energy dashboard for the S&amp;P 500. Tracks topology-adjusted index level, burst Z-score, lead/lag regime, and five signature states. <strong>Live regime transition observed in real time</strong> — correlation flip anticipated before it completed. Resolution-dependent horizon boundary near 280–315 trading days.</p>
+      <div class="o-links">
+        <a href="https://orientriver71.github.io/burst_monitor_dash/" target="_blank" rel="noopener">Live dashboard</a>
+        <a href="https://zenodo.org/records/18866077" target="_blank" rel="noopener">Zenodo 18866077</a>
+        <a href="https://medium.com/@jasonrconnerty/what-the-stock-market-your-investments-and-a-tuning-fork-have-in-common-part-ii-8dc92f0f5167" target="_blank" rel="noopener">Medium</a>
+      </div>
+    </div>
+
+    <!-- BOUNDARY SCANNER -->
+    <div class="output-cell">
+      <div class="o-meta">
+        <span>Tooling · Code review</span>
+        <span class="stat">9.1σ</span>
+      </div>
+      <h4>Boundary Scanner. <em>Topology-aware code review.</em></h4>
+      <p class="o-body">A code-review tool that treats a repository as a graph and flags hot module-boundaries via Louvain community detection. <strong>Validated against rust-lang/rust</strong> with a 9.1σ hot-boundary finding — a structural seam the conventional review process had not surfaced. Deployed and operational.</p>
+      <div class="o-links">
+        <a href="https://medium.com/@jasonrconnerty/anthropic-code-review-25-per-pull-request-heres-how-to-make-that-work-f9cba7506c35" target="_blank" rel="noopener">Medium writeup</a>
+        <a href="mailto:jasonrconnerty@gmail.com?subject=Boundary%20Scanner%20demo">Demo on request</a>
+      </div>
+    </div>
+
+    <!-- COC / MOLECULAR -->
+    <div class="output-cell">
+      <div class="o-meta">
+        <span>Chemistry · Result</span>
+        <span class="stat warm">Cross-validated</span>
+      </div>
+      <h4>Closure cost at <em>molecular scale.</em></h4>
+      <p class="o-body">The closure-cost grammar — C(p,q) = p+q−1, two axioms, no free parameters — applied to molecular structure. Recovers the Madelung rule as an identity-level hit. Identifies hubs at 9 of 9 test molecules. Decomposes ring strain into topological plus angular components. <strong>Cross-validated by a May 2026 PNAS paper</strong> on oligocarbamate binding (Escobedo / Alshammasi), whose binding-entropy mechanism maps directly onto the phase-loop topology.</p>
+      <div class="o-links">
+        <a href="https://medium.com/@jasonrconnerty/for-the-love-of-reality-what-the-periodic-table-and-a-power-chord-have-in-common-48e2c7eeba28" target="_blank" rel="noopener">Medium explainer</a>
+        <a href="mailto:jasonrconnerty@gmail.com?subject=CoC%20III%20preview">Preview on request</a>
+      </div>
+    </div>
+
+    <!-- MUSIC -->
+    <div class="output-cell">
+      <div class="o-meta">
+        <span>Music theory · Result</span>
+        <span class="stat">Validated</span>
+      </div>
+      <h4>Consonance from <em>closure cost.</em></h4>
+      <p class="o-body">Musical consonance derived from torus-knot closure cost. The chord-scale extension recovers Hugo Riemann's 1890s harmonic-dualism argument from first principles. The two-body case is the same machinery as the molecular grammar in the previous card — that's the point of calling it a grammar.</p>
+      <div class="o-links">
+        <a href="https://zenodo.org/records/18475068" target="_blank" rel="noopener">Zenodo 18475068</a>
+        <a href="https://medium.com/@jasonrconnerty/for-the-love-of-music-the-geometry-of-dissonance-d622ab22b1f1" target="_blank" rel="noopener">Medium</a>
+      </div>
+    </div>
+
+    <!-- CANONICAL EQUATIONS -->
+    <div class="output-cell">
+      <div class="o-meta">
+        <span>Physics · Derivations</span>
+        <span class="stat">Validated</span>
+      </div>
+      <h4>The canonical equations, <em>re-derived.</em></h4>
+      <p class="o-body">Schrödinger. Navier–Stokes. The heat equation. Black–Scholes. Each one derived from the framework's two axioms and the fold structure — not as a curiosity, but as a <strong>consistency check</strong>. If the grammar is right, the canonical equations have to fall out. They do. The papers are dated and on Zenodo.</p>
+      <div class="o-links">
+        <a href="https://zenodo.org/records/18445828" target="_blank" rel="noopener">Schrödinger</a>
+        <a href="https://zenodo.org/records/18445848" target="_blank" rel="noopener">Navier–Stokes</a>
+        <a href="https://zenodo.org/records/18445818" target="_blank" rel="noopener">Black–Scholes</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       05 · IN FLIGHT
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="section-head">
+    <div class="section-num"><span class="bar"></span>05 · In Flight</div>
+    <h2>The pipe is <em>running.</em></h2>
+  </div>
+  <p class="flight-intro">A working lab is not a finished portfolio. Three threads in active research right now, each with a named next action. <strong>Dated. In motion. Falsifiable.</strong></p>
+
+  <div class="flight-grid">
+
+    <div class="flight-cell">
+      <div class="f-status">Active · v2 specified</div>
+      <h4>Cost of Closure III. <em>Molecular grammar.</em></h4>
+      <p>Closure-cost mathematics extended to atomic and molecular structure. v2 architecture specified. Four falsification tests defined. PNAS oligocarbamate paper provided strong cross-validation; binding entropy maps onto the phase-loop topology.</p>
+      <div class="next"><strong>Next ·</strong> Execute the four named tests.</div>
+    </div>
+
+    <div class="flight-cell">
+      <div class="f-status">Active · Market extension</div>
+      <h4>S&amp;P harmonic hierarchy. <em>Closure-cost markets.</em></h4>
+      <p>S&amp;P 500 sectors framed as closure-cost resonance clusters. The cost-min to cost-max gap is hypothesized as a regime-diagnostic property. HCCI saturation is the agreed open diagnostic before new infrastructure is built.</p>
+      <div class="next"><strong>Next ·</strong> Run HCCI saturation on the Burst Monitor logs.</div>
+    </div>
+
+    <div class="flight-cell">
+      <div class="f-status">Active · DARPA-adjacent</div>
+      <h4>The grammar program. <em>Across substrates.</em></h4>
+      <p>The two-body case shipped in February (musical consonance). The chord-scale extension shipped in May. The molecular case is in flight. The claim under test: one closure-cost grammar applies wherever finite-alphabet closure structure exists.</p>
+      <div class="next"><strong>Next ·</strong> Linguistic substrate. Then the engagement ask.</div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       06 · THE ASK
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="ask">
+    <div class="section-head" style="margin-top: 0;">
+      <div class="section-num"><span class="bar"></span>06 · The Ask</div>
+      <h2>I'm an independent researcher. <em>Three ways this continues.</em></h2>
+    </div>
+
+    <div class="ask-body">
+      <p>I am running a working lab without institutional backing. The pipe is private, the outputs are public, the work is dated. Continuing it at this velocity is a resource question. Three ways the reader of this page can move the needle, in priority order.</p>
+    </div>
+
+    <div class="ask-grid">
+
+      <div class="ask-card">
+        <div class="n">01 · Primary</div>
+        <h4>Fund the <em>work.</em></h4>
+        <p>The lab is running. Continuing it at this velocity requires capital. Open to grants, sponsored research seats, fellowships, patronage, or non-venture arrangements. The libraries are private and auditable; the outputs are public and dated. That's the diligence package.</p>
+        <p class="filter"><strong>Open a conversation:</strong> jasonrconnerty@gmail.com</p>
+      </div>
+
+      <div class="ask-card">
+        <div class="n">02 · Alternative</div>
+        <h4>Hire the <em>operator.</em></h4>
+        <p>If funding the lab independently isn't the fit, the alternative is a role that treats this work as core. Research roles, AI input-architecture roles, anywhere the section-03 thesis is the job — not roles that need a generalist who happens to publish on the side.</p>
+        <p class="filter"><strong>Filters ·</strong> Atlanta-based or remote. Roles where the input-architecture thesis is load-bearing, not decorative.</p>
+      </div>
+
+      <div class="ask-card">
+        <div class="n">03 · Soft</div>
+        <h4>Move the <em>work.</em></h4>
+        <p>If the first two aren't actionable, the lowest-bandwidth way to help is to read, share, and engage publicly. Discourse is what makes the first two more likely. Pick a card from section 04, follow it down, post the part that lands.</p>
+        <p class="filter"><strong>Where it lives ·</strong> Zenodo · Medium · LinkedIn · Bluesky</p>
+      </div>
+
+    </div>
+
+    <div class="contact">
+      <a href="mailto:jasonrconnerty@gmail.com">jasonrconnerty@gmail.com</a>
+      <a href="https://zenodo.org/communities/resolution-geometry" target="_blank" rel="noopener">Zenodo · Resolution Geometry</a>
+      <a href="https://medium.com/@jasonrconnerty" target="_blank" rel="noopener">Medium</a>
+      <a href="https://www.linkedin.com/in/jasonconnerty/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+
+  </div>
+
+  <footer>
+    <span>The Resolution Lab · One operator · One pipe · Public outputs</span>
+    <span>v1.0 · May 2026</span>
+  </footer>
+
+</div>
+</body>
+</html>
